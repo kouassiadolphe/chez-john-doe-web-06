@@ -6,6 +6,7 @@ import "./style.css";
 
 // --- TES IMPORTS (US-03, US-04, US-05) ---
 import { obtenirJSON } from "./api/client.js";
+import { filtrerParCategorie, listerCategories } from "./metier/carte.js";
 import * as uiCarte from "./ui/carte.js";
 
 // ---------------------------------------------------------------------------
@@ -13,6 +14,11 @@ import * as uiCarte from "./ui/carte.js";
 // ---------------------------------------------------------------------------
 let plats = []; // la carte complète, telle que reçue du serveur
 // let stocks = new Map(); // (US-08, plus tard)
+let categorieSelectionnee = "toutes";
+
+function afficherCarte() {
+    uiCarte.afficherPlats(filtrerParCategorie(plats, categorieSelectionnee));
+}
 
 // ---------------------------------------------------------------------------
 // US-04 et US-05 : charger la carte
@@ -24,12 +30,13 @@ async function chargerCarte() {
     try {
         // On récupère les plats (US-03)
         plats = await obtenirJSON("/api/plats");
+        uiCarte.remplirCategories(listerCategories(plats));
 
         // US-05 : on efface le message de chargement
         uiCarte.effacerEtat();
 
         // US-04 : on affiche les plats
-        uiCarte.afficherPlats(plats);
+        afficherCarte();
     } catch (erreur) {
         console.error(erreur);
         // US-05 : afficher l'erreur avec un bouton « Réessayer » qui rappelle chargerCarte
@@ -39,6 +46,11 @@ async function chargerCarte() {
         // console.log("Fin du chargement de la carte.");
     }
 }
+
+uiCarte.selectCategorie.addEventListener("change", (evenement) => {
+    categorieSelectionnee = evenement.currentTarget.value;
+    afficherCarte();
+});
 
 // ---------------------------------------------------------------------------
 // Démarrage
