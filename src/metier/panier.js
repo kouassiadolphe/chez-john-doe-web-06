@@ -37,7 +37,38 @@ export function creerPanier(lignesInitiales = []) {
       }
     },
     lignes() {
-      return [...contenu.values()];
+      return [...contenu.values()].map((ligne) => ({ ...ligne }));
+    },
+    changerQuantite(id, ecart) {
+      const ligne = contenu.get(id);
+      if (!ligne) {
+        return;
+      }
+
+      const quantite = ligne.quantite + ecart;
+      if (quantite <= 0) {
+        contenu.delete(id);
+      } else {
+        contenu.set(id, { ...ligne, quantite });
+      }
+    },
+    retirer(id) {
+      contenu.delete(id);
+    },
+    total() {
+      return [...contenu.values()].reduce(
+        (somme, ligne) => somme + ligne.prix * ligne.quantite,
+        0,
+      );
+    },
+    nombreArticles() {
+      return [...contenu.values()].reduce(
+        (somme, ligne) => somme + ligne.quantite,
+        0,
+      );
+    },
+    vider() {
+      contenu.clear();
     },
   };
 }

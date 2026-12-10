@@ -13,6 +13,7 @@ import {
 } from "./metier/carte.js";
 import { creerPanier } from "./metier/panier.js";
 import * as uiCarte from "./ui/carte.js";
+import * as uiPanier from "./ui/panier.js";
 
 // ---------------------------------------------------------------------------
 // L'état de l'application
@@ -24,6 +25,14 @@ let critereTri = "";
 let resultatsRecherche = null;
 let controleurRecherche;
 const panier = creerPanier();
+
+function afficherPanier() {
+    uiPanier.afficherPanier(
+        panier.lignes(),
+        panier.total(),
+        panier.nombreArticles(),
+    );
+}
 
 function afficherCarte() {
     const platsAffiches = resultatsRecherche ?? plats;
@@ -149,7 +158,28 @@ uiCarte.liste.addEventListener("click", (evenement) => {
 
     panier.ajouter(plat);
     console.log(panier.lignes());
+    afficherPanier();
 });
+
+uiPanier.listeLignes.addEventListener("click", (evenement) => {
+    const bouton = evenement.target.closest("button[data-action]");
+    if (!bouton || !uiPanier.listeLignes.contains(bouton)) {
+        return;
+    }
+
+    const { action, id } = bouton.dataset;
+    if (action === "plus") {
+        panier.changerQuantite(id, 1);
+    } else if (action === "moins") {
+        panier.changerQuantite(id, -1);
+    } else if (action === "supprimer") {
+        panier.retirer(id);
+    }
+
+    afficherPanier();
+});
+
+afficherPanier();
 
 // ---------------------------------------------------------------------------
 // Démarrage
