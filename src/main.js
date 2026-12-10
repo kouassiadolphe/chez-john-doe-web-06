@@ -6,7 +6,11 @@ import "./style.css";
 
 // --- TES IMPORTS (US-03, US-04, US-05) ---
 import { obtenirJSON } from "./api/client.js";
-import { filtrerParCategorie, listerCategories } from "./metier/carte.js";
+import {
+    filtrerParCategorie,
+    listerCategories,
+    trierPlats,
+} from "./metier/carte.js";
 import * as uiCarte from "./ui/carte.js";
 
 // ---------------------------------------------------------------------------
@@ -15,9 +19,11 @@ import * as uiCarte from "./ui/carte.js";
 let plats = []; // la carte complète, telle que reçue du serveur
 // let stocks = new Map(); // (US-08, plus tard)
 let categorieSelectionnee = "toutes";
+let critereTri = "";
 
 function afficherCarte() {
-    uiCarte.afficherPlats(filtrerParCategorie(plats, categorieSelectionnee));
+    const platsFiltres = filtrerParCategorie(plats, categorieSelectionnee);
+    uiCarte.afficherPlats(trierPlats(platsFiltres, critereTri));
 }
 
 // ---------------------------------------------------------------------------
@@ -49,6 +55,11 @@ async function chargerCarte() {
 
 uiCarte.selectCategorie.addEventListener("change", (evenement) => {
     categorieSelectionnee = evenement.currentTarget.value;
+    afficherCarte();
+});
+
+uiCarte.selectTri.addEventListener("change", (evenement) => {
+    critereTri = evenement.currentTarget.value;
     afficherCarte();
 });
 
