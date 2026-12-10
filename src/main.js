@@ -5,7 +5,12 @@
 import "./style.css";
 
 // --- TES IMPORTS (US-03, US-04, US-05) ---
-import { ErreurHttp, envoyerJSON, obtenirJSON } from "./api/client.js";
+import {
+    ErreurHttp,
+    envoyerJSON,
+    obtenirJSON,
+    urlApi,
+} from "./api/client.js";
 import {
     filtrerParCategorie,
     listerCategories,
@@ -63,7 +68,7 @@ async function rechercherPlat(texte) {
     uiCarte.afficherRecherche();
     try {
         const { resultats } = await obtenirJSON(
-            `/api/recherche?q=${encodeURIComponent(terme)}`,
+            `${urlApi("/recherche")}?q=${encodeURIComponent(terme)}`,
             { signal: controleur.signal },
         );
         const idsTrouves = new Set(resultats.map(({ id }) => id));
@@ -89,7 +94,9 @@ async function rechercherPlat(texte) {
 async function chargerStocks(platsACharger) {
     const resultats = await Promise.allSettled(
         platsACharger.map(async ({ id }) => {
-            const stock = await obtenirJSON(`/api/stock/${encodeURIComponent(id)}`);
+            const stock = await obtenirJSON(
+                urlApi(`/stock/${encodeURIComponent(id)}`),
+            );
             return [id, stock.quantite];
         }),
     );
@@ -118,7 +125,7 @@ async function chargerCarte() {
 
     try {
         // On récupère les plats (US-03)
-        plats = await obtenirJSON("/api/plats");
+        plats = await obtenirJSON(urlApi("/plats"));
         uiCarte.remplirCategories(listerCategories(plats));
 
         // US-05 : on efface le message de chargement
@@ -195,7 +202,7 @@ uiPanier.formulaire.addEventListener("submit", async (evenement) => {
     );
 
     try {
-        const commande = await envoyerJSON("/api/commandes", {
+        const commande = await envoyerJSON(urlApi("/commandes"), {
             client: uiPanier.champClient.value,
             lignes: panier
                 .lignes()
