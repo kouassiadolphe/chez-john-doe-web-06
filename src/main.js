@@ -20,10 +20,38 @@ let plats = []; // la carte complète, telle que reçue du serveur
 const stocks = new Map();
 let categorieSelectionnee = "toutes";
 let critereTri = "";
+let resultatsRecherche = null;
 
 function afficherCarte() {
-    const platsFiltres = filtrerParCategorie(plats, categorieSelectionnee);
+    const platsAffiches = resultatsRecherche ?? plats;
+    const platsFiltres = filtrerParCategorie(platsAffiches, categorieSelectionnee);
     uiCarte.afficherPlats(trierPlats(platsFiltres, critereTri), stocks);
+}
+
+async function rechercherPlat(texte) {
+    const terme = texte.trim();
+    if (terme.length < 2) {
+        resultatsRecherche = null;
+        uiCarte.effacerEtat();
+        afficherCarte();
+        return;
+    }
+
+    uiCarte.afficherRecherche();
+    try {
+        const { resultats } = await obtenirJSON(
+            `/api/recherche?q=${encodeURIComponent(terme)}`,
+        );
+        const idsTrouves = new Set(resultats.map(({ id }) => id));
+        resultatsRecherche = plats.filter(({ id }) => idsTrouves.has(id));
+        uiCarte.effacerEtat();
+        afficherCarte();
+    } catch (erreur) {
+        console.error(erreur);
+        uiCarte.afficherErreur("Impossible d'effectuer la recherche.", () =>
+            rechercherPlat(terme),
+        );
+    }
 }
 
 async function chargerStocks(platsACharger) {
@@ -85,6 +113,10 @@ uiCarte.selectCategorie.addEventListener("change", (evenement) => {
 uiCarte.selectTri.addEventListener("change", (evenement) => {
     critereTri = evenement.currentTarget.value;
     afficherCarte();
+});
+
+uiCarte.champRecherche.addEventListener("input", (evenement) => {
+    void rechercherPlat(evenement.currentTarget.value);
 });
 
 // ---------------------------------------------------------------------------

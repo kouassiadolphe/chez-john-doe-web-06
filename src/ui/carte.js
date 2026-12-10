@@ -114,6 +114,11 @@ export function effacerEtat() {
     zoneEtat.classList.remove("etat--erreur");
 }
 
+export function afficherRecherche() {
+    zoneEtat.classList.remove("etat--erreur");
+    zoneEtat.textContent = "Recherche…";
+}
+
 // ---------------------------------------------------------------------------
 // US-06 : remplirCategories(categories)
 //   Ajoute une <option value="…"> par catégorie dans selectCategorie
