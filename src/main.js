@@ -21,6 +21,7 @@ const stocks = new Map();
 let categorieSelectionnee = "toutes";
 let critereTri = "";
 let resultatsRecherche = null;
+let controleurRecherche;
 
 function afficherCarte() {
     const platsAffiches = resultatsRecherche ?? plats;
@@ -29,28 +30,42 @@ function afficherCarte() {
 }
 
 async function rechercherPlat(texte) {
+    controleurRecherche?.abort();
+
     const terme = texte.trim();
     if (terme.length < 2) {
+        controleurRecherche = undefined;
         resultatsRecherche = null;
         uiCarte.effacerEtat();
         afficherCarte();
         return;
     }
 
+    const controleur = new AbortController();
+    controleurRecherche = controleur;
     uiCarte.afficherRecherche();
     try {
         const { resultats } = await obtenirJSON(
             `/api/recherche?q=${encodeURIComponent(terme)}`,
+            { signal: controleur.signal },
         );
         const idsTrouves = new Set(resultats.map(({ id }) => id));
         resultatsRecherche = plats.filter(({ id }) => idsTrouves.has(id));
         uiCarte.effacerEtat();
         afficherCarte();
     } catch (erreur) {
+        if (erreur.name === "AbortError") {
+            return;
+        }
+
         console.error(erreur);
         uiCarte.afficherErreur("Impossible d'effectuer la recherche.", () =>
             rechercherPlat(terme),
         );
+    } finally {
+        if (controleurRecherche === controleur) {
+            controleurRecherche = undefined;
+        }
     }
 }
 
