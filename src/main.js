@@ -17,13 +17,36 @@ import * as uiCarte from "./ui/carte.js";
 // L'état de l'application
 // ---------------------------------------------------------------------------
 let plats = []; // la carte complète, telle que reçue du serveur
-// let stocks = new Map(); // (US-08, plus tard)
+const stocks = new Map();
 let categorieSelectionnee = "toutes";
 let critereTri = "";
 
 function afficherCarte() {
     const platsFiltres = filtrerParCategorie(plats, categorieSelectionnee);
-    uiCarte.afficherPlats(trierPlats(platsFiltres, critereTri));
+    uiCarte.afficherPlats(trierPlats(platsFiltres, critereTri), stocks);
+}
+
+async function chargerStocks(platsACharger) {
+    const resultats = await Promise.allSettled(
+        platsACharger.map(async ({ id }) => {
+            const stock = await obtenirJSON(`/api/stock/${encodeURIComponent(id)}`);
+            return [id, stock.quantite];
+        }),
+    );
+
+    resultats.forEach((resultat, index) => {
+        if (resultat.status === "fulfilled") {
+            const [id, quantite] = resultat.value;
+            stocks.set(id, quantite);
+        } else {
+            console.error(
+                `Impossible de charger le stock du plat ${platsACharger[index].id}.`,
+                resultat.reason,
+            );
+        }
+    });
+
+    afficherCarte();
 }
 
 // ---------------------------------------------------------------------------
@@ -43,6 +66,7 @@ async function chargerCarte() {
 
         // US-04 : on affiche les plats
         afficherCarte();
+        void chargerStocks(plats);
     } catch (erreur) {
         console.error(erreur);
         // US-05 : afficher l'erreur avec un bouton « Réessayer » qui rappelle chargerCarte
