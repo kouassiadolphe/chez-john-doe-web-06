@@ -12,6 +12,7 @@ import {
     trierPlats,
 } from "./metier/carte.js";
 import { creerPanier } from "./metier/panier.js";
+import { chargerPanier, sauvegarderPanier } from "./metier/stockage.js";
 import * as uiCarte from "./ui/carte.js";
 import * as uiPanier from "./ui/panier.js";
 
@@ -24,7 +25,7 @@ let categorieSelectionnee = "toutes";
 let critereTri = "";
 let resultatsRecherche = null;
 let controleurRecherche;
-const panier = creerPanier();
+const panier = creerPanier(chargerPanier());
 
 function afficherPanier() {
     uiPanier.afficherPanier(
@@ -32,6 +33,11 @@ function afficherPanier() {
         panier.total(),
         panier.nombreArticles(),
     );
+}
+
+function mettreAJourPanier() {
+    sauvegarderPanier(panier.lignes());
+    afficherPanier();
 }
 
 function afficherCarte() {
@@ -158,7 +164,7 @@ uiCarte.liste.addEventListener("click", (evenement) => {
 
     panier.ajouter(plat);
     console.log(panier.lignes());
-    afficherPanier();
+    mettreAJourPanier();
 });
 
 uiPanier.listeLignes.addEventListener("click", (evenement) => {
@@ -176,7 +182,7 @@ uiPanier.listeLignes.addEventListener("click", (evenement) => {
         panier.retirer(id);
     }
 
-    afficherPanier();
+    mettreAJourPanier();
 });
 
 afficherPanier();
