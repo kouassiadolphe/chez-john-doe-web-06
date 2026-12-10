@@ -25,25 +25,38 @@ export class ErreurHttp extends Error {
 //   Rappel (séance 3) : fetch ne lève PAS d'erreur sur un 404 ou un 500 !
 export async function obtenirJSON(url, options = {}) {
   const reponse = await fetch(url, options);
-  const corps = await reponse.json().catch(() => null);
+  const corps = await reponse.json().catch((erreur) => {
+    if (reponse.ok) {
+      throw erreur;
+    }
+
+    return null;
+  });
   if (!reponse.ok) {
     throw new ErreurHttp(
       reponse.status,
-      corps?.erreur ?? `Erreur HTTP ${reponse.status}`
+      corps?.erreur ?? `Erreur HTTP ${reponse.status}`,
+      corps?.details ?? [],
     );
   }
-  return reponse.json();
+  return corps;
 }
-// export async function obtenirJSON(url, options = {}) {
-//   …
-// }
 
 // ---------------------------------------------------------------------------
 // US-14 : envoyerJSON(url, donnees, options)
 //   - envoie donnees en POST, au format JSON :
 //       method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(donnees)
 //   - réutilise obtenirJSON pour la gestion des erreurs.
-//
-// export async function envoyerJSON(url, donnees, options = {}) {
-//   …
-// }
+export async function envoyerJSON(url, donnees, options = {}) {
+  const headers = new Headers(options.headers);
+  if (!headers.has("Content-Type")) {
+    headers.set("Content-Type", "application/json");
+  }
+
+  return obtenirJSON(url, {
+    ...options,
+    method: "POST",
+    headers,
+    body: JSON.stringify(donnees),
+  });
+}

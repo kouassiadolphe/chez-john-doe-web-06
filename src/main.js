@@ -5,7 +5,7 @@
 import "./style.css";
 
 // --- TES IMPORTS (US-03, US-04, US-05) ---
-import { obtenirJSON } from "./api/client.js";
+import { envoyerJSON, obtenirJSON } from "./api/client.js";
 import {
     filtrerParCategorie,
     listerCategories,
@@ -183,6 +183,39 @@ uiPanier.listeLignes.addEventListener("click", (evenement) => {
     }
 
     mettreAJourPanier();
+});
+
+uiPanier.formulaire.addEventListener("submit", async (evenement) => {
+    evenement.preventDefault();
+    uiPanier.boutonCommander.disabled = true;
+    uiPanier.zoneMessage.replaceChildren();
+    uiPanier.zoneMessage.classList.remove(
+        "message--succes",
+        "message--erreur",
+    );
+
+    try {
+        const commande = await envoyerJSON("/api/commandes", {
+            client: uiPanier.champClient.value,
+            lignes: panier
+                .lignes()
+                .map(({ id, quantite }) => ({ platId: id, quantite })),
+        });
+        uiPanier.afficherMessage(
+            `Commande n° ${commande.id} enregistrée`,
+            "succes",
+        );
+        panier.vider();
+        mettreAJourPanier();
+    } catch (erreur) {
+        console.error(erreur);
+        uiPanier.afficherMessage(
+            "Impossible d'envoyer la commande.",
+            "erreur",
+        );
+    } finally {
+        uiPanier.boutonCommander.disabled = false;
+    }
 });
 
 afficherPanier();

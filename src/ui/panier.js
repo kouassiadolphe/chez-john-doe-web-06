@@ -8,6 +8,7 @@ export const compteur = document.querySelector("#compteur-panier");
 export const formulaire = document.querySelector("#form-commande");
 export const boutonCommander = document.querySelector("#bouton-commander");
 export const zoneMessage = document.querySelector("#message-commande");
+export const champClient = document.querySelector("#client");
 
 // ---------------------------------------------------------------------------
 // US-12 : afficherPanier(lignes, total, nombreArticles)
@@ -73,4 +74,21 @@ export function afficherPanier(lignes, total, nombreArticles) {
 //   - type vaut "succes" ou "erreur" : ajoutez la classe "message--succes" ou "message--erreur" ;
 //   - si details n'est pas vide, affichez-les dans une liste <ul> (US-15).
 //
-// export function afficherMessage(texte, type, details = []) { … }
+export function afficherMessage(texte, type, details = []) {
+  zoneMessage.replaceChildren();
+  zoneMessage.classList.remove("message--succes", "message--erreur");
+  zoneMessage.classList.add(
+    type === "succes" ? "message--succes" : "message--erreur",
+  );
+  zoneMessage.append(document.createTextNode(texte));
+
+  if (details.length > 0) {
+    const listeDetails = document.createElement("ul");
+    details.forEach((detail) => {
+      const element = document.createElement("li");
+      element.textContent = detail;
+      listeDetails.appendChild(element);
+    });
+    zoneMessage.appendChild(listeDetails);
+  }
+}
