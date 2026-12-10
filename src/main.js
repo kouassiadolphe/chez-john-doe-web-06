@@ -5,7 +5,7 @@
 import "./style.css";
 
 // --- TES IMPORTS (US-03, US-04, US-05) ---
-import { envoyerJSON, obtenirJSON } from "./api/client.js";
+import { ErreurHttp, envoyerJSON, obtenirJSON } from "./api/client.js";
 import {
     filtrerParCategorie,
     listerCategories,
@@ -209,10 +209,18 @@ uiPanier.formulaire.addEventListener("submit", async (evenement) => {
         mettreAJourPanier();
     } catch (erreur) {
         console.error(erreur);
-        uiPanier.afficherMessage(
-            "Impossible d'envoyer la commande.",
-            "erreur",
-        );
+        if (erreur instanceof ErreurHttp && erreur.statut === 400) {
+            uiPanier.afficherMessage(
+                "La commande est invalide.",
+                "erreur",
+                erreur.details,
+            );
+        } else {
+            uiPanier.afficherMessage(
+                "Le restaurant ne répond pas, réessayez plus tard.",
+                "erreur",
+            );
+        }
     } finally {
         uiPanier.boutonCommander.disabled = false;
     }
