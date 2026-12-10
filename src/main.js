@@ -11,6 +11,7 @@ import {
     listerCategories,
     trierPlats,
 } from "./metier/carte.js";
+import { creerPanier } from "./metier/panier.js";
 import * as uiCarte from "./ui/carte.js";
 
 // ---------------------------------------------------------------------------
@@ -22,6 +23,7 @@ let categorieSelectionnee = "toutes";
 let critereTri = "";
 let resultatsRecherche = null;
 let controleurRecherche;
+const panier = creerPanier();
 
 function afficherCarte() {
     const platsAffiches = resultatsRecherche ?? plats;
@@ -132,6 +134,21 @@ uiCarte.selectTri.addEventListener("change", (evenement) => {
 
 uiCarte.champRecherche.addEventListener("input", (evenement) => {
     void rechercherPlat(evenement.currentTarget.value);
+});
+
+uiCarte.liste.addEventListener("click", (evenement) => {
+    const bouton = evenement.target.closest("button[data-id]");
+    if (!bouton || !uiCarte.liste.contains(bouton)) {
+        return;
+    }
+
+    const plat = plats.find(({ id }) => id === bouton.dataset.id);
+    if (!plat) {
+        return;
+    }
+
+    panier.ajouter(plat);
+    console.log(panier.lignes());
 });
 
 // ---------------------------------------------------------------------------

@@ -21,11 +21,23 @@
 //   Immutabilité : ne modifiez pas un objet ligne existant ; remplacez-le par une copie :
 //     contenu.set(id, { ...ligne, quantite: ligne.quantite + 1 });
 //
-// export function creerPanier(lignesInitiales = []) {
-//   const contenu = new Map(…);
-//   return {
-//     ajouter(plat) { … },
-//     lignes() { … },
-//     …
-//   };
-// }
+export function creerPanier(lignesInitiales = []) {
+  const contenu = new Map(
+    lignesInitiales.map((ligne) => [ligne.id, { ...ligne }]),
+  );
+
+  return {
+    ajouter(plat) {
+      const ligne = contenu.get(plat.id);
+      if (ligne) {
+        contenu.set(plat.id, { ...ligne, quantite: ligne.quantite + 1 });
+      } else {
+        const { id, nom, prix } = plat;
+        contenu.set(id, { id, nom, prix, quantite: 1 });
+      }
+    },
+    lignes() {
+      return [...contenu.values()];
+    },
+  };
+}
