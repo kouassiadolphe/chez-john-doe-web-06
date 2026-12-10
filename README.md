@@ -34,3 +34,8 @@ La version optimisée est créée dans `dist/`. `npm run preview` permet de la v
 | User story | Réalisation |
 | --- | --- |
 | US-01 à US-16 | Adolphe Kouassi |
+| US-17 | Adolphe Kouassi |
+
+## Compatibilité des navigateurs
+
+Un transpileur traduit le JavaScript moderne en code que des navigateurs plus anciens peuvent exécuter. `@vitejs/plugin-legacy` applique cette transformation lors du build et génère des fichiers JavaScript de compatibilité dans `dist/assets/`. Les navigateurs modernes continuent d'utiliser le bundle moderne.
